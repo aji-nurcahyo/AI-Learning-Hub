@@ -267,6 +267,11 @@ Pengelolaan siklus hidup ML bertanggung jawab menuntut penegakan prinsip berikut
 
 ---
 
+### Bagian M2: Format Portabel ONNX dalam Model Registry & Serving
+Selain menyimpan artefak `.pkl` Scikit-learn, pipeline MLOps modern sering mengekspor model neural (PyTorch/TensorFlow) ke format terbuka **ONNX (*Open Neural Network Exchange*)** agar model dapat didaftarkan dalam *Model Registry* dan dijalankan oleh layanan inferensi lintas-bahasa (*ONNX Runtime*) tanpa terikat penuh pada kerangka kerja pelatihan aslinya. Detail mekanisme ekspor, validasi graf komputasi, dan pengukuran paritas numerik ONNX dibahas pada **Chapter 37**.
+
+---
+
 ## LATIHAN BERTINGKAT & PEMBAHASAN LENGKAP
 
 ### Tingkat Dasar

@@ -62,9 +62,10 @@ const representativeRoutes = [
   { name: 'getting-started-gs01', hash: '#getting-started/gs-01' },
   { name: 'getting-started-gs04', hash: '#getting-started/gs-04' },
   { name: 'getting-started-gs08', hash: '#getting-started/gs-08' },
+  { name: 'roadmap', hash: '#roadmap' },
 ];
 
-const shotTargets = new Set(['homepage', 'chapter-27', 'track-telecommunications', 'slide-28', 'getting-started-gs04']);
+const shotTargets = new Set(['homepage', 'chapter-27', 'track-telecommunications', 'slide-28', 'getting-started-gs04', 'roadmap']);
 
 const viewports = [
   { name: 'desktop', width: 1440, height: 900, mobile: false },

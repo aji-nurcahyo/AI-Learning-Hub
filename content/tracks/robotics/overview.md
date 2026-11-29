@@ -22,3 +22,7 @@ Jalur **Robotics & Intelligent Systems** memadukan AI simbolik (pencarian A*, lo
 - **Tantangan:** Kamera terganggu bayangan gelap, sementara sensor ultrasonik tetap mendeteksi jarak pantul.
 - **Solusi:** Arsitektur *Late/Hybrid Fusion* (`Chapter 38`) agar keputusan berhenti aman tetap bekerja saat satu modalitas mengalami degradasi.
 
+## 4. Perluasan Sistem Kendali & Perencanaan Gerak Kontinu (Track E)
+- **Sistem Kendali Umpan Balik (*Closed-Loop Control & PID*):** Membandingkan kontrol *open-loop* vs *closed-loop* berbasis *error signal* ($e(t) = r(t) - y(t)$) dengan komponen **Proportional (P)**, **Integral (I)**, dan **Derivative (D)** beserta penanganan *actuator saturation* dan *anti-windup* (`labs/pid_control_simulation.py`). Metode optimal seperti **LQR** (*Linear Quadratic Regulator*) dan **MPC** (*Model Predictive Control*) melengkapi progresi menuju kendali multivariabel berkendala. *(Catatan: Simulasi numerik menguji kestabilan algoritma dan bukan validasi perangkat keras robotik fisik).*
+- **Sampling-Based Motion Planning (RRT & PRM):** Melengkapi pencarian diskrit **A\*** (`Chapter 04`), **RRT** (*Rapidly-exploring Random Tree*) dan **PRM** (*Probabilistic Roadmap*) memetakan jalur bebas tabrakan (*collision-free*) pada ruang konfigurasi kontinu 2D (`labs/rrt_prm_motion_planning.py`). RRT bersifat *probabilistically complete* (menemukan jalur jika waktu sampling cukup) namun tidak menjamin jalur optimal seperti **RRT\*** atau pencarian A* pada grid diskrit.
+

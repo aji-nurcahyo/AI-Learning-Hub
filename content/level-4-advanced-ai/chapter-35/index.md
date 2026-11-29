@@ -380,6 +380,23 @@ Berdasarkan eksekusi aktual `code/rl_policy_comparison.py` pada lingkungan GridW
 
 ---
 
+## BAGIAN M: DEEP Q-NETWORK (DQN) — FUNCTION APPROXIMATION & EXPERIENCE REPLAY
+
+### 1. Mengapa Tabular Q-Learning Terbatas?
+Pendekatan tabular menyimpan nilai $Q(s, a)$ untuk setiap pasangan state-aksi secara eksplisit. Saat ruang state sangat besar atau kontinu (misal posisi robot kontinu atau citra kamera), tabel memori meledak dan tidak mampu menggeneralisasi antar-state berdekatan. **Deep Q-Network (DQN)** (Mnih et al., 2015) menggantikan tabel $Q$ dengan jaringan saraf tiruan $Q_\theta(s, a)$.
+
+### 2. Dua Pilar Stabilitas DQN
+Melatih jaringan saraf dengan pembaruan Temporal-Difference murni secara sekuensial mudah berosilasi atau divergen karena sampel berkorelasi dan target berubah tiap langkah. DQN menstabilkannya melalui:
+1. **Experience Replay Buffer:** Menyimpan transisi $(s_t, a_t, r_t, s_{t+1}, d_t)$ ke dalam memori penyangga dan mengambil *mini-batch* acak saat pelatihan guna memutus korelasi temporal antar-langkah.
+2. **Target Network ($Q_{\theta^-}$):** Menggunakan salinan jaringan terpisah yang bobotnya dibekukan sementara dan disinkronkan secara berkala untuk menghitung target TD:
+   $$y_t = r_t + \gamma (1 - d_t) \max_{a'} Q_{\theta^-}(s_{t+1}, a')$$
+   dengan fungsi rugi Bellman $\mathcal{L}(\theta) = \mathbb{E}[(y_t - Q_\theta(s_t, a_t))^2]$.
+
+### 3. Verifikasi CPU (`code/dqn_gridworld.py`) & Keterbatasan
+Skrip [`code/dqn_gridworld.py`](code/dqn_gridworld.py) memverifikasi perhitungan target TD terminal (`TD target=[5.5, 10.0], Bellman MSE=0.6250`) serta melatih agen DQN pada GridWorld 5×5 di CPU melintasi dua seed (`Seed 42` & `Seed 123`: keduanya mencapai **Success=True**, **Greedy Return=9.30**, **Steps=8**). Dibandingkan Tabular Q-Learning, DQN tetap lebih lambat dan sensitif terhadap *hyperparameter* pada grid diskrit kecil, namun esensial ketika ruang state tidak lagi muat dalam tabel.
+
+---
+
 ## LATIHAN BERTINGKAT & PEMBAHASAN LENGKAP
 
 ### Tingkat Dasar

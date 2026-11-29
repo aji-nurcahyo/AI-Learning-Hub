@@ -276,6 +276,12 @@ X_test_scaled = scaler.transform(X_test)
 
 Pada eksperimen numerik di [`data_leakage_demo.py`](file:///d:/Workstation/Repo%20My%20Corses/Kecerdasan%20Buatan/content/level-1-ai-foundations/chapter-08/code/data_leakage_demo.py), kami membuktikan bahwa rata-rata suhu data latih murni adalah $34.625^\circ\text{C}$, sedangkan rata-rata populasi bocor adalah $35.342^\circ\text{C}$. Terdapat bias kebocoran sebesar $0.7167^\circ\text{C}$ yang mendistorsi batas keputusan model.
 
+### 10B. Konsistensi Data Relasional SQL & Pencegahan Kebocoran Data (*Data Leakage*)
+
+Ketika data mentah diekstrak dari basis data relasional (misalnya tabel `sensors` dan `telemetry_readings` di Bab 07 menggunakan `sqlite3`), dua risiko utama harus dicegah sebelum tahap EDA dan pelatihan model:
+1. **Inkonsistensi Kunci & Duplikasi Join:** Penggabungan tabel (*many-to-one* atau *one-to-many*) dapat menggandakan baris observasi apabila kunci asing tidak unik. Selalu verifikasi jumlah baris (`COUNT(*)`) sebelum dan sesudah `JOIN`.
+2. **Kebocoran Data (*Data Leakage*) pada Agregasi SQL:** Jangan menghitung statistik agregat (seperti rata-rata global `AVG(temperature_c)` untuk imputasi atau normalisasi z-score) pada seluruh tabel SQL sebelum memisahkan data latih dan data uji. Lakukan ekstraksi mentah terlebih dahulu, pisahkan partisi `train`/`test`, lalu pelajari parameter imputasi hanya dari subset `train`.
+
 ---
 
 ## 11. Part H — Latihan Pemahaman & Analisis Kritis

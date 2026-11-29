@@ -217,6 +217,12 @@
   },
   {
     "kind": "content",
+    "title": "Deep Q-Network (DQN): Replay Buffer & Target Network",
+    "body": "- **Dari Tabel ke Neural:** Mengaproksimasi $Q_\\theta(s, a)$ saat ruang state terlalu besar untuk tabel.\n- **Experience Replay:** Pengambilan *mini-batch* acak memutus korelasi temporal antar-langkah.\n- **Target Network ($Q_{\\theta^-}$):** Bobot target disinkronkan berkala agar target Bellman $y_t = r_t + \\gamma(1-d_t)\\max_{a'} Q_{\\theta^-}(s_{t+1}, a')$ tetap stabil.",
+    "notes": "Bandingkan hasil dqn_gridworld.py (280 episode, 8 langkah optimal) terhadap Q-Learning tabular dan REINFORCE."
+  },
+  {
+    "kind": "content",
     "title": "Referensi Akademik Terverifikasi",
     "body": "1. **Sutton, R. S., & Barto, A. G. (2018).** *Reinforcement Learning: An Introduction (2nd Ed.).* MIT Press.\n2. **Bellman, R. (1957).** *Dynamic Programming.* Princeton University Press.\n3. **Watkins, C., & Dayan, P. (1992).** *Q-learning.* Machine Learning, 8(3), 279–292.\n4. **Williams, R. J. (1992).** *Simple statistical gradient-following algorithms for connectionist reinforcement learning (REINFORCE).* Machine Learning, 8(3), 229–256.\n5. **Paszke, A., et al. (2019).** *PyTorch: An Imperative Style, High-Performance Deep Learning Library.* NeurIPS 2019.",
     "notes": "Seluruh referensi merupakan literatur kanonik paling berpengaruh dalam sejarah Reinforcement Learning."

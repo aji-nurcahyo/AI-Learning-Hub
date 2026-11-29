@@ -611,6 +611,29 @@ Untuk mengatasi kendala ini, komunitas riset melahirkan inovasi perangkat keras 
 
 ---
 
+## 15B. Vision Transformers (ViT): Adaptasi Transformer pada Citra
+
+Arsitektur Transformer tidak hanya mendominasi teks, tetapi juga diterapkan pada Computer Vision melalui **Vision Transformer (ViT)** (Dosovitskiy et al., 2021). Alih-alih menggunakan konvolusi spasial lokal, ViT memperlakukan citra sebagai **barisan *patch* visual**:
+
+1. **Image Patch Extraction & Patch Embedding:** Citra berukuran $(C, H, W)$ dipecah menjadi $N = \frac{H \cdot W}{P^2}$ *patch* berdimensi $P \times P$. Setiap *patch* diproyeksikan secara linier ke ruang embedding $D$ (setara dengan `Conv2d(C, D, kernel_size=P, stride=P)`).
+2. **Class Token (`[CLS]`) & Positional Embeddings:** Token `[CLS]` yang dapat dipelajari disisipkan di awal sekuens $(N + 1, D)$, lalu ditambahkan *Positional Embedding* terpelajari agar model mengenali posisi spasial tiap *patch*.
+3. **Transformer Encoder & Classification Head:** Sekuens token melewati lapisan Multi-Head Self-Attention dan MLP, lalu representasi `[CLS]` pada keluaran akhir diteruskan ke *Classification Head* linear.
+4. **Worked Example Dimensi:** Untuk citra $224 \times 224 \times 3$ dengan ukuran patch $P = 16$ dan $D = 768$:
+   - Jumlah patch: $N = (224 / 16)^2 = 14 \times 14 = 196$ token.
+   - Panjang sekuens total (dengan `[CLS]`): $196 + 1 = 197$ token $\rightarrow$ tensor input Encoder $(B, 197, 768)$.
+
+### CNN vs Vision Transformer (Inductive Bias & Kebutuhan Data)
+| Aspek | Convolutional Neural Network (CNN) | Vision Transformer (ViT) |
+| :--- | :--- | :--- |
+| **Inductive Bias** | Tinggi (lokalitas spasial & ekuivariansi translasi bawaan). | Rendah (mempelajari relasi spasial global secara fleksibel dari data). |
+| **Kompleksitas** | Linier terhadap jumlah piksel untuk kernel kecil. | Kuadratik $O(N^2)$ terhadap jumlah *patch* $N$. |
+| **Kebutuhan Data & Transfer Learning** | Efisien pada dataset kecil hingga menengah. | Membutuhkan pra-pelatihan skala besar (*pretraining*) + *fine-tuning* untuk melampaui CNN pada data kecil. |
+
+### Verifikasi Kode (`code/vision_transformer_demo.py`)
+Skrip [`code/vision_transformer_demo.py`](code/vision_transformer_demo.py) mengimplementasikan `TinyViT` ($P=4$ pada citra sintetis $16 \times 16$, $N=16$, matriks atensi $(2, 17, 17)$) dan membandingkannya dengan `TinyCNN` di CPU (`TinyCNN`: 4.932 parameter, `100.0%` akurasi, `1.13 ms`; `TinyViT`: 9.860 parameter, `100.0%` akurasi, `4.08 ms`). *(Catatan: Model mini pada data sintetis bertujuan mendemonstrasikan mekanisme tensor ViT dan tidak setara dengan ViT-B/16 terlatih produksi).*
+
+---
+
 ## 16. Ringkasan & Diskusi Reflektif
 
 ### Intisari Bab:

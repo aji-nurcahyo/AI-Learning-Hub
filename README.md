@@ -6,7 +6,7 @@ Platform terbuka berbahasa Indonesia untuk Artificial Intelligence, Machine Lear
 
 Creator & Developer: **Aji Pamungkas Tri Nurcahyo** · **Institut Teknologi Sumatera**.
 
-Kurikulum lengkap: empat level pembelajaran (40 chapter akademik terbit), lima specialization tracks, Getting Started guides, slide presentasi interaktif, serta latihan komputasi dan notebook.
+Kurikulum lengkap: empat level pembelajaran (40 chapter akademik terbit), lima specialization tracks, **Peta Pembelajaran Interaktif (`#roadmap`) dengan ekspor Vector SVG & Hi-Res PNG**, Getting Started guides, slide presentasi interaktif, serta latihan komputasi dan notebook.
 
 ## Menjalankan
 
@@ -52,7 +52,7 @@ URL: https://USERNAME.github.io/ai-learning-hub/#chapter/13 . Hash routing mendu
 
 Workflow `.github/workflows/pages.yml` divalidasi dan dideploy melalui GitHub Actions (`workflow_dispatch`). Aktifkan deployment melalui GitHub Pages → GitHub Actions pada repository GitHub.
 
-Lihat `docs/ADDING_CHAPTER.md`, `docs/CONTENT_AUDIT.md`, `DESIGN.md`, dan `docs/DEVELOPMENT_PLAN.md` untuk pemeliharaan, panduan desain, dan referensi akademik.
+Lihat [`docs/ADDING_CHAPTER.md`](docs/ADDING_CHAPTER.md), [`docs/CONTENT_AUDIT.md`](docs/CONTENT_AUDIT.md), [`docs/ROADMAP_EXPORT.md`](docs/ROADMAP_EXPORT.md), [`docs/PHASE25C_ONNX_AND_FINAL_ACADEMIC_VERIFICATION.md`](docs/PHASE25C_ONNX_AND_FINAL_ACADEMIC_VERIFICATION.md), [`docs/RELEASE_NOTES_PHASE27.md`](docs/RELEASE_NOTES_PHASE27.md), [`CHANGELOG.md`](CHANGELOG.md), `DESIGN.md`, dan `docs/DEVELOPMENT_PLAN.md` untuk pemeliharaan, ekspor peta pembelajaran, catatan rilis, serta referensi akademik.
 
 
 

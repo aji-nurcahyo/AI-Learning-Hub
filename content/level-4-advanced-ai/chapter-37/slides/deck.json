@@ -217,6 +217,12 @@
   },
   {
     "kind": "content",
+    "title": "Interoperabilitas Model & ONNX Runtime",
+    "body": "- **ONNX Graph:** Format graf komputasi portabel yang memisahkan pelatihan (PyTorch) dari mesin inferensi (**ONNX Runtime**).\n- **Static vs Dynamic Axes:** `dynamic_axes` mengizinkan ukuran batch fleksibel saat inferensi.\n- **Audit Paritas & Kompatibilitas:** Wajib verifikasi `onnx.checker.check_model`, selisih numerik `max_abs_diff < 1e-5`, ukuran berkas, serta kompatibilitas *opset*.",
+    "notes": "Tekankan kejujuran dependensi: verifikasi real ONNX hanya valid jika paket onnx dan onnxruntime terpasang dan dieksekusi."
+  },
+  {
+    "kind": "content",
     "title": "Referensi Akademik Terverifikasi",
     "body": "1. **Hinton, G., Vinyals, O., & Dean, J. (2015).** *Distilling the Knowledge in a Neural Network.* arXiv:1503.02531.\n2. **Jacob, B., et al. (2018).** *Quantization and Training of Neural Networks for Efficient Integer-Arithmetic-Only Inference.* CVPR 2018.\n3. **Han, S., Mao, H., & Dally, W. J. (2016).** *Deep Compression: Compressing Deep Neural Networks with Pruning, Trained Quantization and Huffman Coding.* ICLR 2016.\n4. **Warden, P., & Situnayake, D. (2019).** *TinyML: Machine Learning with TensorFlow Lite on Arduino and Ultra-Low-Power Microcontrollers.* O'Reilly.\n5. **PyTorch Team. (2024).** *PyTorch Quantization & Pruning Documentation.* pytorch.org.",
     "notes": "Seluruh referensi merupakan publikasi seminal di bidang kompresi model dan TinyML."

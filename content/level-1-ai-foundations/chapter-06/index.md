@@ -428,6 +428,36 @@ Hitunglah:
 
 ---
 
+## 9B. Fondasi Optimasi Konveks, Pengali Lagrange & Kondisi KKT
+
+Dalam perancangan algoritma Machine Learning, memahami apakah suatu fungsi kerugian (*loss function*) bersifat **konveks** sangat menentukan jaminan konvergensi menuju minimum global.
+
+### 1. Himpunan & Fungsi Konveks
+- **Himpunan Konveks (*Convex Set*):** Himpunan $\mathcal{C} \subseteq \mathbb{R}^n$ bersifat konveks jika untuk setiap $\mathbf{x}, \mathbf{y} \in \mathcal{C}$ dan $\theta \in [0, 1]$, kombinasi konveks $\theta \mathbf{x} + (1 - \theta)\mathbf{y} \in \mathcal{C}$.
+- **Fungsi Konveks (*Convex Function*):** Fungsi $f: \mathcal{C} \to \mathbb{R}$ bersifat konveks jika memenuhi pertidaksamaan Jensen:
+  $$f(\theta \mathbf{x} + (1 - \theta)\mathbf{y}) \le \theta f(\mathbf{x}) + (1 - \theta)f(\mathbf{y}), \quad \forall \theta \in [0, 1]$$
+- **Kondisi Orde Pertama:** $f(\mathbf{y}) \ge f(\mathbf{x}) + \nabla f(\mathbf{x})^T (\mathbf{y} - \mathbf{x})$. Artinya, setiap titik stasioner ($\nabla f(\mathbf{x}^*) = \mathbf{0}$) dijamin sebagai **minimum global**.
+- **Kondisi Orde Kedua (Intuisi Hessian):** Untuk fungsi terdiferensiasi dua kali, $f$ konveks jika dan hanya jika matriks Hessian-nya bersifat semidefinit positif ($\nabla^2 f(\mathbf{x}) \succeq 0$, seluruh nilai eigen $\ge 0$).
+
+### 2. Optimasi Berkendala, Pengali Lagrange & Kondisi KKT
+Pada masalah seperti Support Vector Machine (Bab 16) dan PCA (Bab 18), optimasi memiliki kendala kesetaraan $h_j(\mathbf{x}) = 0$ dan pertidaksamaan $g_i(\mathbf{x}) \le 0$:
+$$\mathcal{L}(\mathbf{x}, \boldsymbol{\lambda}, \boldsymbol{\nu}) = f(\mathbf{x}) + \sum_{i} \lambda_i g_i(\mathbf{x}) + \sum_{j} \nu_j h_j(\mathbf{x}), \quad \lambda_i \ge 0$$
+
+Pada titik optimal $\mathbf{x}^*$ yang memenuhi **Kondisi Karush–Kuhn–Tucker (KKT)**:
+1. **Primal Feasibility:** $g_i(\mathbf{x}^*) \le 0$ dan $h_j(\mathbf{x}^*) = 0$.
+2. **Dual Feasibility:** $\lambda_i^* \ge 0$.
+3. **Complementary Slackness:** $\lambda_i^* g_i(\mathbf{x}^*) = 0$ (jika kendala tidak aktif, pengalinya nol).
+4. **Stationarity:** $\nabla_{\mathbf{x}} \mathcal{L}(\mathbf{x}^*, \boldsymbol{\lambda}^*, \boldsymbol{\nu}^*) = \mathbf{0}$.
+
+Pada masalah konveks dengan kondisi Slater terpenuhi, celah dualitas (*duality gap*) bernilai nol (*strong duality*), yang mendasari formulasi *Convex Quadratic Programming* (QP) serta metode *interior-point* modern.
+
+### 3. Contoh Terverifikasi (`code/convex_optimization_demo.py`)
+Skrip [`code/convex_optimization_demo.py`](code/convex_optimization_demo.py) memverifikasi minimisasi kuadratik konveks $f(\mathbf{x}) = \frac{1}{2}\mathbf{x}^T \mathbf{Q} \mathbf{x} + \mathbf{c}^T \mathbf{x}$ ($\lambda_{\min}(\mathbf{Q}) = 2.382 > 0$), kesamaan solusi analitik $\mathbf{x}^* = [1.18182, 1.27273]^T$ terhadap Gradient Descent (`||err|| = 0.00e+00`), serta pemeriksaan kondisi KKT pada kendala $x_1 + x_2 \le 3$ ($\mathbf{x}_{\text{KKT}} = [2.0, 1.0]^T, \lambda^* = 1.0$).
+
+**Keterkaitan Lintas Bab:** Penerapan langsung konveksitas dibahas pada ElasticNet (Bab 13), Binary Cross-Entropy (Bab 14), Dual Lagrange & QP SVM (Bab 16), serta Pengali Lagrange PCA (Bab 18).
+
+---
+
 ## 10. Tugas Mini Project: Mathematical Analysis of Sensor Data for AI Applications
 
 ### 10.1 Deskripsi Masalah

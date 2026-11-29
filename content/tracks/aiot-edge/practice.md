@@ -20,6 +20,6 @@ python content/tracks/aiot-edge/labs/aiot_sensor_edge_lab.py
 4. **Lab 4 — Anomaly/Pattern Clustering (Chapter 17):** `clustering_comparison.py`.
 5. **Lab 5 — Model Compression Pruning (Chapter 37):** `structured_pruning_demo.py`.
 6. **Lab 6 — Quantization (Chapter 37 & Track C):** `dynamic_quantization.py` & `aiot_sensor_edge_lab.py`.
-7. **Lab 7 — CPU Inference Benchmarking (Chapter 37):** `inference_latency_benchmark.py`.
+7. **Lab 7 — CPU Inference Benchmarking & ONNX Interoperability (Chapter 37):** `inference_latency_benchmark.py` & `onnx_export_and_runtime_demo.py`.
 8. **Lab 8 — Drift Monitoring (Chapter 36):** `data_drift_detection.py`.
 

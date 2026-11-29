@@ -205,6 +205,12 @@
   },
   {
     "kind": "content",
+    "title": "Vision Transformers (ViT): Patch Embedding & [CLS]",
+    "body": "- **Patch Extraction:** Citra $(C, H, W)$ dibagi menjadi $N = (H \\cdot W)/P^2$ *patch* $P \\times P$ dan diproyeksikan via `Conv2d`.\n- **Token Sekuens:** Disisipkan `[CLS]` token + *Positional Embedding* terpelajari sehingga total panjang sekuens $N + 1$.\n- **CNN vs ViT:** CNN memiliki *inductive bias* lokalitas tinggi pada dataset kecil; ViT unggul saat dilatih atau *fine-tuned* dari dataset besar.",
+    "notes": "Tunjukkan hasil vision_transformer_demo.py (TinyCNN vs TinyViT di CPU pada citra sintetis 16x16)."
+  },
+  {
+    "kind": "content",
     "title": "Referensi Akademik & Bacaan Lanjutan",
     "body": "Daftar pustaka primer terverifikasi untuk eksplorasi lebih mendalam:\n\n1. **Vaswani, A., et al.** (2017). Attention Is All You Need. *Advances in Neural Information Processing Systems (NeurIPS 2017)*, 30, 5998–6008.\n2. **Bahdanau, D., Cho, K., & Bengio, Y.** (2015). Neural Machine Translation by Jointly Learning to Align and Translate. *ICLR 2015*.\n3. **Alammar, J.** (2018). *The Illustrated Transformer*. https://jalammar.github.io/illustrated-transformer/\n4. **Rush, A.** (2018). *The Annotated Transformer*. Harvard NLP. https://nlp.seas.harvard.edu/annotated-transformer/\n5. **ACM / IEEE-CS / AAAI** (2024). *Computer Science Curricula 2023 (CS2023): Artificial Intelligence Knowledge Area*. https://csed.acm.org/",
     "notes": "Rekomendasikan visualisasi Jay Alammar dan Annotated Transformer karya Sasha Rush sebagai materi pengayaan visual mandiri di rumah."

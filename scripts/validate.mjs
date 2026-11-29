@@ -143,6 +143,74 @@ export function validateAll(){
  for(const name of ['CURRICULUM_STANDARD','REFERENCE_MAPPING','LICENSE_REGISTER','CONTENT_AUDIT','CONTENT_MAINTENANCE_GUIDE','THEME_AND_ACCESSIBILITY_GUIDE','DEVELOPMENT_PLAN','CHAPTER_TEMPLATE','ADDING_CHAPTER','TECHNICAL_LANGUAGE_GUIDE'])if(!existsSync(resolve(root,`docs/${name}.md`)))errors.push(`Missing docs/${name}.md`);
  const template=JSON.parse(readFileSync(resolve(root,'content/templates/slides.json'),'utf8'));
  if(template.length<5||!template.some(s=>s.code)||!template.some(s=>s.tex)||!template.every(s=>s.notes))errors.push('Template capabilities incomplete');
+ errors.push(...validateRoadmap());
+ return errors;
+}
+
+export function validateRoadmap() {
+ const errors = [];
+ const allChapters = [];
+ for (let i = 1; i <= 40; i++) {
+  const chStr = 'chapter-' + String(i).padStart(2, '0');
+  const levelFolder = i <= 10 ? 'level-1-ai-foundations' : i <= 20 ? 'level-2-machine-learning' : i <= 30 ? 'level-3-deep-learning' : 'level-4-advanced-ai';
+  const metaPath = resolve(root, 'content', levelFolder, chStr, 'metadata.json');
+  if (!existsSync(metaPath)) {
+   errors.push(`missing chapter metadata: ${metaPath}`);
+   continue;
+  }
+  const data = JSON.parse(readFileSync(metaPath, 'utf8'));
+  allChapters.push(data);
+ }
+
+ if (allChapters.length !== 40) {
+  errors.push(`expected exactly 40 chapters, got ${allChapters.length}`);
+ }
+
+ // Validate DAG: no cycles and no self-references
+ const prereqAdj = new Map();
+ for (const c of allChapters) {
+  for (const p of c.prerequisites || []) {
+   if (p === c.id) errors.push(`self-referential prerequisite in Chapter ${c.id}`);
+   if (p < 1 || p > 40) errors.push(`out-of-bounds prerequisite ${p} in Chapter ${c.id}`);
+   const list = prereqAdj.get(p) || [];
+   list.push(c.id);
+   prereqAdj.set(p, list);
+  }
+ }
+
+ const visited = new Set();
+ const recStack = new Set();
+ const cycles = [];
+ function checkCycle(node, path = []) {
+  visited.add(node);
+  recStack.add(node);
+  path.push(node);
+  for (const next of prereqAdj.get(node) || []) {
+   if (!visited.has(next)) {
+    checkCycle(next, [...path]);
+   } else if (recStack.has(next)) {
+    cycles.push([...path, next]);
+   }
+  }
+  recStack.delete(node);
+ }
+
+ for (let id = 1; id <= 40; id++) {
+  if (!visited.has(id)) checkCycle(id);
+ }
+
+ if (cycles.length > 0) {
+  errors.push(`prerequisite cycles detected: ${JSON.stringify(cycles)}`);
+ }
+
+ const levelsFile = resolve(root, 'content', 'levels.json');
+ const levelsData = JSON.parse(readFileSync(levelsFile, 'utf8'));
+ if (levelsData.length !== 4) errors.push(`expected 4 levels, got ${levelsData.length}`);
+
+ const tracksFile = resolve(root, 'content', 'specializations', 'tracks.json');
+ const tracksData = JSON.parse(readFileSync(tracksFile, 'utf8'));
+ if (tracksData.length !== 5) errors.push(`expected 5 tracks, got ${tracksData.length}`);
+
  return errors;
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){

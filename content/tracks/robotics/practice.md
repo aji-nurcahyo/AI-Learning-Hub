@@ -22,4 +22,7 @@ python content/tracks/robotics/labs/robotics_navigation_lab.py
 6. **Lab 6 — Policy Evaluation (Chapter 35):** `policy_evaluation.py`.
 7. **Lab 7 — Computer Vision Perception (Chapter 26):** `computer_vision_pipeline.py`.
 8. **Lab 8 — Multi-Sensor Decision Making (Chapter 38):** `cross_attention_fusion.py`.
+9. **Lab 9 — Deep Q-Network in GridWorld (Chapter 35):** `dqn_gridworld.py` *(Experience Replay & Target Network)*.
+10. **Lab 10 — Discrete-Time PID Control Simulation (Track E):** `python content/tracks/robotics/labs/pid_control_simulation.py` *(P, PI, PID, Anti-Windup & Disturbance Rejection)*.
+11. **Lab 11 — Continuous Motion Planning RRT & PRM (Track E):** `python content/tracks/robotics/labs/rrt_prm_motion_planning.py` *(2D Configuration Space & Collision Checking)*.
 

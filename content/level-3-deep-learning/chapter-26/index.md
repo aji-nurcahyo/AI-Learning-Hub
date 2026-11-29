@@ -478,6 +478,22 @@ Penerapan aplikasi pemantauan visual di ruang publik menuntut pertimbangan etika
 
 ---
 
+## 12B. Semantic Segmentation Berbasis Deep Learning (U-Net) & Jembatan ke Vision Transformers
+
+Meskipun teknik ambang batas klasik (Otsu/HSV) ringan dan efektif pada latar kontras tinggi, citra kompleks dengan pencahayaan tidak seragam memerlukan **Semantic Segmentation** berbasis pembelajaran mendalam yang memprediksi label kelas untuk **setiap piksel** (*pixel-wise classification*).
+
+### 1. Arsitektur Encoder–Decoder & Skip Connections (U-Net)
+- **Encoder (Downsampling):** Mengekstrak fitur semantik berdimensi tinggi melalui blok konvolusi dan *MaxPooling* (mengurangi resolusi spasial $H \times W$).
+- **Decoder (Upsampling):** Mengembalikan resolusi spasial hingga ukuran input asli agar menghasilkan *logit mask* berdimensi $(B, C, H, W)$.
+- **Skip Connections:** Menggabungkan (*concatenate*) peta fitur resolusi tinggi dari Encoder langsung ke Decoder untuk memulihkan detail tepi objek yang hilang saat *pooling*.
+- **Fungsi Kerugian & Ketidakseimbangan Kelas:** Kombinasi **Binary Cross-Entropy (BCE)** dan **Soft Dice Loss** efektif mengatasi latar belakang yang mendominasi luas citra, dengan evaluasi utama menggunakan **Mask IoU** dan **Dice Score**.
+- **Catatan Batasan:** U-Net menghasilkan **Semantic Segmentation** (membedakan piksel objek vs latar), bukan **Instance Segmentation** (yang membedakan tiap objek terpisah seperti pada *Mask R-CNN* sebagai ekstensi konseptual lanjutan).
+
+### 2. Demonstrasi CPU (`code/unet_segmentation_demo.py`) & Pengantar Patch Visual
+Skrip [`code/unet_segmentation_demo.py`](code/unet_segmentation_demo.py) melatih `TinyUNet` pada dataset citra sintetis $32 \times 32$ dengan verifikasi bentuk tensor `(2, 1, 32, 32) -> (2, 1, 32, 32)` dan mencapai rata-rata **Mask IoU = 0.9362** serta **Dice = 0.9666**. Selain CNN/U-Net, pendekatan modern **Vision Transformers (ViT)** membagi citra menjadi *patch* token untuk diproses dengan *Self-Attention* (dibahas tuntas pada Bab 28).
+
+---
+
 ## 13. Latihan Laboratorium Mandiri (Exercises)
 
 ### Tingkat 1: Pemahaman Konseptual (Dasar)

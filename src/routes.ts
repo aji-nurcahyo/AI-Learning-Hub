@@ -1,5 +1,5 @@
 export type Route =
-  | { type: 'home' | 'about' | 'missing' }
+  | { type: 'home' | 'about' | 'roadmap' | 'missing' }
   | { type: 'getting-started'; module?: string }
   | { type: 'level' | 'chapter'; id: number; view?: string }
   | { type: 'track'; id: string; view?: 'practice' | 'capstone' };
@@ -8,6 +8,7 @@ export function parseRoute(hash: string): Route {
   const route = hash.replace(/^#\/?/, '');
   if (!route || route === 'curriculum' || route === 'tracks') return { type: 'home' };
   if (route === 'about') return { type: 'about' };
+  if (route === 'roadmap') return { type: 'roadmap' };
   if (route === 'getting-started' || route.startsWith('getting-started/')) {
     const mod = route.replace(/^getting-started\/?/, '');
     return { type: 'getting-started', module: mod || undefined };

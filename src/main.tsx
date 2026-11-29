@@ -19,6 +19,7 @@ import {Icon} from './ui/Icon';
 import {LessonSidebarNav} from './components/LessonSidebarNav';
 import {SITE_COPY} from './copy';
 const Reading=lazy(()=>import('./components/Reading').then(m=>({default:m.Reading})));
+const Roadmap=lazy(()=>import('./components/Roadmap').then(m=>({default:m.Roadmap})));
 import '@fontsource-variable/google-sans-flex';
 import '@fontsource-variable/google-sans-code';
 import '@fontsource-variable/material-symbols-rounded';
@@ -58,7 +59,10 @@ function Browser(){
         <div>
           <h2>{SITE_COPY.homeSections.catalogHeading}</h2>
         </div>
-        <p>{SITE_COPY.homeSections.catalogLead}</p>
+        <p>
+          {SITE_COPY.homeSections.catalogLead} Ingin melihat keterkaitan prasyarat?{' '}
+          <a href="#roadmap">Buka Peta Pembelajaran →</a>
+        </p>
       </div>
       <div className="filters">
         <label>
@@ -98,6 +102,7 @@ function Home(){
           <p>{SITE_COPY.hero.description}</p>
           <div className="hero-cta-group">
             <a className="button primary button-lg" href="#curriculum">{SITE_COPY.hero.primaryCta}</a>
+            <a className="button subtle button-lg" href="#roadmap">Peta Pembelajaran</a>
             <a className="button subtle button-lg" href="#tracks">{SITE_COPY.hero.tracksCta}</a>
             <a className="button subtle button-lg" href="#getting-started">{SITE_COPY.hero.gettingStartedCta}</a>
           </div>
@@ -167,7 +172,10 @@ function Home(){
           <div>
             <h2>{SITE_COPY.homeSections.tracksHeading}</h2>
           </div>
-          <p>{SITE_COPY.homeSections.tracksLead}</p>
+          <p>
+            {SITE_COPY.homeSections.tracksLead} Jelajahi peta jalur pada{' '}
+            <a href="#roadmap">Peta Pembelajaran →</a>
+          </p>
         </div>
         <div className="ai-track-grid">
           {tracks.map((t,i)=>{
@@ -609,7 +617,7 @@ function App(){
 
   useEffect(()=>{
     const trackTitle = route.type==='track' ? trackDetails[route.id]?.title : undefined;
-    document.title=`${chapter?chapter.title+' · ':trackTitle?trackTitle+' · ':route.type==='getting-started'?'Getting Started · ':''}AI Learning Hub`;
+    document.title=`${chapter?chapter.title+' · ':trackTitle?trackTitle+' · ':route.type==='getting-started'?'Getting Started · ':route.type==='roadmap'?'Peta Pembelajaran · ':''}AI Learning Hub`;
   },[chapter,route]);
 
   if(chapter&&route.type==='chapter'&&(route.view==='template'||(route.view==='slides'&&chapter.resources.slides.status==='available'))){
@@ -624,6 +632,7 @@ function App(){
   let content;
   if(route.type==='home') content=<Home/>;
   else if(route.type==='about') content=<About/>;
+  else if(route.type==='roadmap') content=<Suspense fallback={<p>Memuat peta pembelajaran…</p>}><Roadmap/></Suspense>;
   else if(route.type==='getting-started') content=<GettingStartedPage activeSlug={route.module}/>;
   else if(chapter&&route.type==='chapter') content=<ChapterPage chapter={chapter} view={route.view}/>;
   else if(route.type==='level'){
@@ -646,6 +655,7 @@ function App(){
         </a>
         <nav className="hub-nav-links" aria-label="Navigasi utama">
           <a href="#curriculum">Kurikulum</a>
+          <a href="#roadmap">Peta Pembelajaran</a>
           <a href="#getting-started">Getting Started</a>
           {levels.map(l=><a key={l.id} href={`#level/${l.id}`}>Level {l.id}</a>)}
           <a href="#tracks">Spesialisasi</a>

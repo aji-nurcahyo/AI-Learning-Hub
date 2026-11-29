@@ -25,13 +25,15 @@ python content/tracks/computer-vision/labs/cv_track_pipeline_demo.py
    - Jalankan `python content/level-3-deep-learning/chapter-25/code/iou_calculation.py`
    - Jalankan `python content/level-3-deep-learning/chapter-25/code/non_maximum_suppression.py`
    - **Fokus:** Penapisan prediksi ganda dengan algoritma *Non-Maximum Suppression*.
-4. **Lab 4 — Segmentation Overview (Chapter 26):**
+4. **Lab 4 — Segmentation Overview & Neural U-Net (Chapter 26):**
    - Jalankan `python content/level-3-deep-learning/chapter-26/code/morphological_operations.py`
-   - **Fokus:** Segmentasi berbasis wilayah warna dan operasi morfologi erosi/dilasi.
+   - Jalankan `python content/level-3-deep-learning/chapter-26/code/unet_segmentation_demo.py`
+   - **Fokus:** Segmentasi berbasis wilayah warna, operasi morfologi erosi/dilasi, serta semantic segmentation neural `TinyUNet` dengan evaluasi Mask IoU/Dice.
 5. **Lab 5 — Object Tracking (Chapter 26):**
    - Jalankan `python content/level-3-deep-learning/chapter-26/code/centroid_tracking.py`
    - **Fokus:** Pelacakan lintas frame berbasis jarak centroid objek.
-6. **Lab 6 — Lightweight Visual Inference (Chapter 37 & Track A):**
+6. **Lab 6 — Lightweight Visual Inference & Vision Transformer (Chapter 28, 37 & Track A):**
+   - Jalankan `python content/level-3-deep-learning/chapter-28/code/vision_transformer_demo.py`
    - Jalankan `python content/level-4-advanced-ai/chapter-37/code/dynamic_quantization.py`
-   - **Fokus:** Mengaudit ukuran model terkompresi dan latensi inferensi CPU.
+   - **Fokus:** Perbandingan arsitektur `TinyCNN` vs `TinyViT` (Patch Embedding + Self-Attention) dan audit ukuran/latensi model terkompresi di CPU.
 

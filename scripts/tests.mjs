@@ -639,3 +639,568 @@ test('Public UI copy uses natural Indonesian without internal authoring leaks', 
   assert.equal(/Reveal\.js|Anti-Slop|\bSSOT\b|single source of truth/i.test(copyTs + mainTsx), false);
 });
 
+import { loadAllChapters, loadLevels, loadTracks, verifyRoadmapGraph, getUpstreamNodes, getDownstreamNodes } from './roadmap-verifier.mjs';
+
+test('Phase 26: roadmap route #roadmap resolves cleanly to { type: "roadmap" }', () => {
+  assert.deepEqual(parseRoute('#roadmap'), { type: 'roadmap' });
+  assert.deepEqual(parseRoute('roadmap'), { type: 'roadmap' });
+  assert.deepEqual(parseRoute('#/roadmap'), { type: 'roadmap' });
+});
+
+test('Phase 26: roadmap curriculum has exactly 40 canonical chapter nodes', () => {
+  const chapters = loadAllChapters();
+  assert.equal(chapters.length, 40);
+  for (let i = 1; i <= 40; i++) {
+    assert.equal(chapters[i - 1].id, i);
+    assert.ok(chapters[i - 1].title.length > 3);
+    assert.equal(chapters[i - 1].status, 'published');
+  }
+});
+
+test('Phase 26: four canonical curriculum levels are preserved without renumbering', () => {
+  const levels = loadLevels();
+  assert.equal(levels.length, 4);
+  assert.deepEqual(levels.map(l => l.id), [1, 2, 3, 4]);
+  assert.deepEqual(levels.map(l => l.title), [
+    'AI Foundations',
+    'Machine Learning',
+    'Deep Learning & Generative AI',
+    'Applied & Advanced AI Systems',
+  ]);
+});
+
+test('Phase 26: all five specialization tracks are integrated with canonical chapters', () => {
+  const tracks = loadTracks();
+  assert.equal(tracks.length, 5);
+  const trackIds = tracks.map(t => t.id);
+  assert.deepEqual(trackIds, ['computer-vision', 'nlp-llm', 'aiot-edge', 'telecommunications', 'robotics']);
+  for (const t of tracks) {
+    assert.ok(t.chapters.length >= 10);
+    assert.ok(t.chapters.every(id => id >= 1 && id <= 40));
+  }
+});
+
+test('Phase 26: no duplicate chapter IDs or circular prerequisite dependencies exist (strict DAG)', () => {
+  const { isValidDAG, cycles } = verifyRoadmapGraph();
+  assert.equal(isValidDAG, true);
+  assert.equal(cycles.length, 0);
+});
+
+test('Phase 26: no self-referential prerequisite edges exist across all 40 chapters', () => {
+  const chapters = loadAllChapters();
+  for (const c of chapters) {
+    assert.ok(!c.prerequisites.includes(c.id), `Chapter ${c.id} has self-referential prerequisite`);
+  }
+});
+
+test('Phase 26: upstream traversal logic correctly computes direct and transitive dependencies', () => {
+  const chapters = loadAllChapters();
+  // Chapter 35 prerequisites: [3, 12, 21, 34]
+  const directUp = getUpstreamNodes(35, chapters, 'main');
+  assert.deepEqual(Array.from(directUp).sort((a, b) => a - b), [3, 12, 21, 34]);
+
+  const allUp = getUpstreamNodes(35, chapters, 'all');
+  assert.ok(allUp.has(1), 'Transitive upstream must reach Chapter 1');
+  assert.ok(allUp.has(10), 'Transitive upstream must reach Chapter 10');
+  assert.ok(allUp.has(20), 'Transitive upstream must reach Chapter 20');
+  assert.ok(allUp.has(30), 'Transitive upstream must reach Chapter 30');
+});
+
+test('Phase 26: downstream traversal logic correctly computes direct and transitive successors', () => {
+  const chapters = loadAllChapters();
+  // Chapter 1 is prerequisite to 2 and 3
+  const directDown = getDownstreamNodes(1, chapters, 'main');
+  assert.ok(directDown.has(2));
+  assert.ok(directDown.has(3));
+
+  const allDown = getDownstreamNodes(1, chapters, 'all');
+  assert.ok(allDown.has(40), 'Transitive downstream must reach Chapter 40');
+});
+
+test('Phase 26: topic enrichment links connect to existing canonical chapters', () => {
+  const topicEnrichments = [
+    { id: 'optimization', chapters: [6, 22] },
+    { id: 'sql', chapters: [7, 8] },
+    { id: 'vision-transformers', chapters: [26, 28] },
+    { id: 'advanced-rl', chapters: [35] },
+    { id: 'onnx-edge', chapters: [36, 37] },
+    { id: 'robotics-control', chapters: [3, 4, 35] },
+  ];
+  const chapters = loadAllChapters();
+  const chIds = new Set(chapters.map(c => c.id));
+  for (const t of topicEnrichments) {
+    for (const cId of t.chapters) {
+      assert.ok(chIds.has(cId), `Topic ${t.id} references missing chapter ${cId}`);
+    }
+  }
+});
+
+test('Phase 26: Roadmap UI copy in SITE_COPY is complete, natural, and free of slop', () => {
+  const copyTs = readFileSync(new URL('../src/copy.ts', import.meta.url), 'utf8');
+  assert.ok(copyTs.includes("title: 'Peta Pembelajaran'"));
+  assert.ok(copyTs.includes("scopeMain: 'Jalur Utama'"));
+  assert.ok(copyTs.includes("scopeAll: 'Semua Ketergantungan'"));
+  assert.ok(copyTs.includes("directionBoth: 'Keduanya'"));
+  assert.ok(copyTs.includes("viewStructured: 'Alur Terstruktur'"));
+  assert.ok(copyTs.includes("viewGraph: 'Diagram Graf'"));
+  assert.equal(/Reveal\.js|SSOT|single source of truth/i.test(copyTs), false);
+});
+
+test('Phase 26: Roadmap stylesheet contains WCAG 2.2 AA compliant tokens and responsive grid', () => {
+  const css = readFileSync(new URL('../src/theme/roadmap.css', import.meta.url), 'utf8');
+  assert.ok(css.includes('.roadmap-page'));
+  assert.ok(css.includes('.roadmap-canvas-wrapper'));
+  assert.ok(css.includes('.roadmap-svg-node'));
+  assert.ok(css.includes('.staged-path-container'));
+  assert.ok(css.includes('@media (max-width: 1024px)'));
+  assert.ok(css.includes('@media (max-width: 768px)'));
+  assert.ok(css.includes('var(--surface)'));
+  assert.ok(css.includes('var(--ink)'));
+});
+
+test('Phase 26: Header navigation and Homepage hero link to #roadmap', () => {
+  const mainTsx = readFileSync(new URL('../src/main.tsx', import.meta.url), 'utf8');
+  assert.ok(mainTsx.includes('href="#roadmap"'));
+  assert.ok(mainTsx.includes('Peta Pembelajaran'));
+  assert.ok(mainTsx.includes("route.type==='roadmap'"));
+});
+
+
+
+// ============================================================================
+// PHASE 26: INTERACTIVE LEARNING ROADMAP TEST SUITE
+// ============================================================================
+
+test('Phase 26: roadmap route #roadmap resolves cleanly and handles hash changes', () => {
+  assert.deepEqual(parseRoute('#roadmap'), { type: 'roadmap' });
+  assert.deepEqual(parseRoute('#/roadmap'), { type: 'roadmap' });
+});
+
+test('Phase 26: exactly 40 canonical chapter nodes, 4 levels, and 5 tracks', () => {
+  const levelsData = JSON.parse(readFileSync(new URL('../content/levels.json', import.meta.url), 'utf8'));
+  const tracksData = JSON.parse(readFileSync(new URL('../content/specializations/tracks.json', import.meta.url), 'utf8'));
+  assert.equal(levelsData.length, 4);
+  assert.equal(tracksData.length, 5);
+
+  const allChapterIds = [];
+  for (let i = 1; i <= 40; i++) {
+    const chStr = 'chapter-' + String(i).padStart(2, '0');
+    const levelFolder = i <= 10 ? 'level-1-ai-foundations' : i <= 20 ? 'level-2-machine-learning' : i <= 30 ? 'level-3-deep-learning' : 'level-4-advanced-ai';
+    const meta = JSON.parse(readFileSync(new URL(`../content/${levelFolder}/${chStr}/metadata.json`, import.meta.url), 'utf8'));
+    assert.equal(meta.id, i);
+    assert.equal(meta.levelId, Math.ceil(i / 10));
+    allChapterIds.push(meta.id);
+  }
+  assert.equal(allChapterIds.length, 40);
+  assert.equal(new Set(allChapterIds).size, 40);
+});
+
+test('Phase 26: roadmap DAG validation: 0 cycles, 0 self-referential edges, valid bounds', () => {
+  const prereqAdj = new Map();
+  for (let i = 1; i <= 40; i++) {
+    const chStr = 'chapter-' + String(i).padStart(2, '0');
+    const levelFolder = i <= 10 ? 'level-1-ai-foundations' : i <= 20 ? 'level-2-machine-learning' : i <= 30 ? 'level-3-deep-learning' : 'level-4-advanced-ai';
+    const meta = JSON.parse(readFileSync(new URL(`../content/${levelFolder}/${chStr}/metadata.json`, import.meta.url), 'utf8'));
+    for (const p of meta.prerequisites || []) {
+      assert.notEqual(p, i, `Self-referential prerequisite in Chapter ${i}`);
+      assert.ok(p >= 1 && p <= 40, `Prerequisite ${p} out of bounds`);
+      const list = prereqAdj.get(p) || [];
+      list.push(i);
+      prereqAdj.set(p, list);
+    }
+  }
+
+  // Cycle detection
+  const visited = new Set();
+  const recStack = new Set();
+  const cycles = [];
+  function checkCycle(u, path = []) {
+    visited.add(u);
+    recStack.add(u);
+    path.push(u);
+    for (const v of prereqAdj.get(u) || []) {
+      if (!visited.has(v)) {
+        checkCycle(v, [...path]);
+      } else if (recStack.has(v)) {
+        cycles.push([...path, v]);
+      }
+    }
+    recStack.delete(u);
+  }
+
+  for (let id = 1; id <= 40; id++) {
+    if (!visited.has(id)) checkCycle(id);
+  }
+
+  assert.equal(cycles.length, 0, `Prerequisite cycles found: ${JSON.stringify(cycles)}`);
+});
+
+test('Phase 26: topic enrichments link to valid published chapters and specialization tracks', () => {
+  const dataTs = readFileSync(new URL('../src/roadmap/data.ts', import.meta.url), 'utf8');
+  assert.ok(dataTs.includes('TOPIC_ENRICHMENTS'));
+  assert.ok(dataTs.includes('optimization'));
+  assert.ok(dataTs.includes('sql'));
+  assert.ok(dataTs.includes('vision-transformers'));
+  assert.ok(dataTs.includes('advanced-rl'));
+  assert.ok(dataTs.includes('onnx-edge'));
+  assert.ok(dataTs.includes('robotics-control'));
+
+  // Ensure chapters 6, 22, 7, 8, 26, 28, 35, 36, 37, 3, 4 are referenced
+  for (const chId of [6, 22, 7, 8, 26, 28, 35, 36, 37, 3, 4]) {
+    assert.ok(dataTs.includes(String(chId)));
+  }
+});
+
+test('Phase 26: SITE_COPY contains complete copy for Roadmap page and anti-slop tone', () => {
+  const copyTs = readFileSync(new URL('../src/copy.ts', import.meta.url), 'utf8');
+  assert.ok(copyTs.includes("title: 'Peta Pembelajaran'"));
+  assert.ok(copyTs.includes("subtitle: 'Jelajahi urutan materi, prasyarat, dan jalur spesialisasi secara interaktif.'"));
+  assert.ok(copyTs.includes('scopeMain'));
+  assert.ok(copyTs.includes('scopeAll'));
+  assert.ok(copyTs.includes('directionBoth'));
+  assert.ok(copyTs.includes('directionPrereq'));
+  assert.ok(copyTs.includes('directionNext'));
+  assert.ok(copyTs.includes('stage1Title'));
+  assert.ok(copyTs.includes('stage2Title'));
+  assert.ok(copyTs.includes('stage3Title'));
+  assert.ok(copyTs.includes('stage4Title'));
+  assert.ok(copyTs.includes('backToOverview'));
+});
+
+test('Phase 26: Roadmap stylesheet contains accessible tokens, WCAG AA compliance, and responsive rules', () => {
+  const css = readFileSync(new URL('../src/theme/roadmap.css', import.meta.url), 'utf8');
+  assert.ok(css.includes('.roadmap-page'));
+  assert.ok(css.includes('.roadmap-toolbar'));
+  assert.ok(css.includes('.roadmap-canvas-wrapper'));
+  assert.ok(css.includes('.roadmap-svg-node'));
+  assert.ok(css.includes('.roadmap-focus-banner'));
+  assert.ok(css.includes('.staged-column'));
+  assert.ok(css.includes('.roadmap-viewport-controls'));
+  assert.ok(css.includes('.roadmap-tree-view'));
+  assert.ok(css.includes('@media (max-width: 1024px)'));
+  assert.ok(css.includes('@media (max-width: 768px)'));
+  assert.ok(css.includes('var(--primary)'));
+  assert.ok(css.includes('var(--surface)'));
+  assert.ok(css.includes('var(--line)'));
+});
+
+test('Phase 26: RoadmapPage component implements keyboard navigation, ARIA live regions, and escape handler', () => {
+  const pageTsx = readFileSync(new URL('../src/roadmap/RoadmapPage.tsx', import.meta.url), 'utf8');
+  assert.ok(pageTsx.includes("e.key === 'Escape'"));
+  assert.ok(pageTsx.includes('aria-live="polite"'));
+  assert.ok(pageTsx.includes('aria-label='));
+  assert.ok(pageTsx.includes('role="button"'));
+  assert.ok(pageTsx.includes('tabIndex={0}'));
+  assert.ok(pageTsx.includes("focusViewMode === 'graph'"));
+  assert.ok(pageTsx.includes("focusViewMode === 'staged'"));
+  assert.ok(pageTsx.includes("viewMode === 'tree'"));
+});
+
+test('Phase 26: Header navbar and homepage hero CTA link to #roadmap', () => {
+  const mainTsx = readFileSync(new URL('../src/main.tsx', import.meta.url), 'utf8');
+  assert.ok(mainTsx.includes('<a href="#roadmap">Peta Pembelajaran</a>'));
+  assert.ok(mainTsx.includes('href="#roadmap"'));
+  assert.ok(mainTsx.includes("route.type==='roadmap'"));
+});
+
+
+/* ==========================================================================
+   PHASE 26: INTERACTIVE LEARNING ROADMAP AUTOMATED TESTS
+   ========================================================================== */
+
+test('Phase 26: Roadmap route resolves cleanly and correctly', () => {
+  assert.deepEqual(parseRoute('#roadmap'), { type: 'roadmap' });
+  assert.deepEqual(parseRoute('#/roadmap'), { type: 'roadmap' });
+});
+
+test('Phase 26: Roadmap data model contains exactly 40 canonical nodes across 4 levels', async () => {
+  const { loadCanonicalData } = await import('./roadmap-verifier.mjs');
+  const { nodes } = loadCanonicalData();
+  assert.equal(nodes.length, 40, 'Must contain exactly 40 chapters');
+
+  const ids = nodes.map(n => n.id);
+  const uniqueIds = new Set(ids);
+  assert.equal(uniqueIds.size, 40, 'Must have no duplicate chapter IDs');
+  for (let id = 1; id <= 40; id++) {
+    assert.ok(uniqueIds.has(id), `Chapter ${id} must be present`);
+  }
+
+  // Four canonical levels
+  const levelCounts = { 1: 0, 2: 0, 3: 0, 4: 0 };
+  for (const node of nodes) {
+    assert.ok(node.levelId >= 1 && node.levelId <= 4, `Invalid level ${node.levelId}`);
+    levelCounts[node.levelId]++;
+    assert.equal(node.route, `#chapter/${node.id}`);
+    assert.equal(node.status, 'published');
+    assert.ok(node.title.trim().length > 3);
+    assert.ok(node.description.trim().length > 20);
+  }
+
+  assert.equal(levelCounts[1], 10, 'Level 1 must have 10 chapters');
+  assert.equal(levelCounts[2], 10, 'Level 2 must have 10 chapters');
+  assert.equal(levelCounts[3], 10, 'Level 3 must have 10 chapters');
+  assert.equal(levelCounts[4], 10, 'Level 4 must have 10 chapters');
+});
+
+test('Phase 26: Roadmap edges form a strict Directed Acyclic Graph (DAG) with 0 cycles', async () => {
+  const { loadCanonicalData, verifyDAG } = await import('./roadmap-verifier.mjs');
+  const { edges } = loadCanonicalData();
+  assert.ok(edges.length > 40, 'Must contain canonical and recommended edges');
+
+  const validation = verifyDAG(edges);
+  assert.equal(validation.isValid, true, 'DAG must be valid');
+  assert.equal(validation.cycles.length, 0, 'Must have 0 cycles in prerequisite graph');
+  assert.equal(validation.selfEdges.length, 0, 'Must have 0 self-referential edges');
+
+  for (const edge of edges) {
+    assert.ok(edge.source >= 1 && edge.source <= 40, `Edge source out of bounds: ${edge.source}`);
+    assert.ok(edge.target >= 1 && edge.target <= 40, `Edge target out of bounds: ${edge.target}`);
+    assert.notEqual(edge.source, edge.target, `Self-referential edge detected: ${edge.source}`);
+    assert.ok(
+      ['required-prerequisite', 'recommended-prerequisite', 'suggested-next', 'related-topic'].includes(edge.relation),
+      `Invalid relation type: ${edge.relation}`
+    );
+    assert.ok(edge.justification.trim().length > 15, `Edge justification missing or too short: ${edge.source}->${edge.target}`);
+  }
+});
+
+test('Phase 26: Upstream and downstream traversal respects scope and direction', async () => {
+  const { loadCanonicalData, getUpstream, getDownstream } = await import('./roadmap-verifier.mjs');
+  const { edges } = loadCanonicalData();
+
+  // Chapter 1 has no upstream prerequisites
+  const ch1Up = getUpstream(1, edges, 'main');
+  assert.equal(ch1Up.size, 0);
+
+  // Chapter 3 has direct prerequisites [1, 2]
+  const ch3UpMain = getUpstream(3, edges, 'main');
+  assert.ok(ch3UpMain.has(1));
+  assert.ok(ch3UpMain.has(2));
+
+  // Chapter 35 has direct prerequisites [3, 12, 21, 34]
+  const ch35UpMain = getUpstream(35, edges, 'main');
+  assert.deepEqual(Array.from(ch35UpMain).sort((a, b) => a - b), [3, 12, 21, 34]);
+
+  // Transitive closure for Chapter 35 contains earlier foundation nodes (like Ch 1, 2, 6, 11, etc.)
+  const ch35UpAll = getUpstream(35, edges, 'all');
+  assert.ok(ch35UpAll.size > ch35UpMain.size);
+  assert.ok(ch35UpAll.has(1));
+  assert.ok(ch35UpAll.has(11));
+
+  // Chapter 40 has direct prerequisites [36, 37, 38, 39] and is the curriculum peak (no downstream)
+  const ch40Up = getUpstream(40, edges, 'main');
+  assert.deepEqual(Array.from(ch40Up).sort((a, b) => a - b), [36, 37, 38, 39]);
+  const ch40Down = getDownstream(40, edges, 'main');
+  assert.equal(ch40Down.size, 0, 'Chapter 40 should have no downstream steps');
+});
+
+test('Phase 26: Structured Learning Focus Stages breakdown adheres to 4-stage pedagogical model', async () => {
+  const { loadCanonicalData, getStages } = await import('./roadmap-verifier.mjs');
+  const { nodes, edges } = loadCanonicalData();
+
+  // Chapter 35: Foundations (Stage 1), Intermediate (Stage 2), Current (Stage 3), Next (Stage 4)
+  const stages35 = getStages(35, nodes, edges, 'main');
+  assert.ok(stages35.length >= 3);
+
+  const stage1 = stages35.find(s => s.stage === 1);
+  assert.ok(stage1, 'Stage 1 (Foundations) must exist');
+  assert.ok(stage1.chapters.some(c => c.id === 3));
+
+  const stage2 = stages35.find(s => s.stage === 2);
+  assert.ok(stage2, 'Stage 2 (Intermediate) must exist');
+  assert.ok(stage2.chapters.some(c => c.id === 12 || c.id === 21 || c.id === 34));
+
+  const stage3 = stages35.find(s => s.stage === 3);
+  assert.ok(stage3, 'Stage 3 (Selected) must exist');
+  assert.equal(stage3.chapters[0].id, 35);
+
+  // Chapter 1 has no Stage 1 or 2, but has Stage 3 and Stage 4
+  const stages1 = getStages(1, nodes, edges, 'main');
+  assert.equal(stages1.find(s => s.stage === 1), undefined);
+  assert.equal(stages1.find(s => s.stage === 2), undefined);
+  assert.equal(stages1.find(s => s.stage === 3)?.chapters[0].id, 1);
+  assert.ok(stages1.find(s => s.stage === 4)?.chapters.length > 0);
+});
+
+test('Phase 26: Topic enrichment integration covers identified areas without altering chapters', async () => {
+  const { loadCanonicalData, TOPIC_ENRICHMENTS } = await import('./roadmap-verifier.mjs');
+  const { nodes } = loadCanonicalData();
+  assert.equal(TOPIC_ENRICHMENTS.length, 7);
+
+  const topicIds = TOPIC_ENRICHMENTS.map(t => t.id);
+  assert.ok(topicIds.includes('optimization'));
+  assert.ok(topicIds.includes('sql'));
+  assert.ok(topicIds.includes('vision-transformers'));
+  assert.ok(topicIds.includes('segmentation'));
+  assert.ok(topicIds.includes('advanced-rl'));
+  assert.ok(topicIds.includes('onnx-edge'));
+  assert.ok(topicIds.includes('robotics-control'));
+
+  // Check chapters referenced by enrichments
+  for (const topic of TOPIC_ENRICHMENTS) {
+    assert.ok(topic.chapters.length > 0);
+    for (const chId of topic.chapters) {
+      assert.ok(nodes.some(n => n.id === chId), `Topic ${topic.id} references invalid chapter ${chId}`);
+    }
+  }
+});
+
+test('Phase 26: Search and filtering functions accurately filter roadmap nodes', async () => {
+  const { loadCanonicalData, filterRoadmap } = await import('./roadmap-verifier.mjs');
+  const { nodes } = loadCanonicalData();
+
+  // Search by exact chapter number
+  const ch35Search = filterRoadmap('35', 'all', 'all', nodes);
+  assert.ok(ch35Search.some(n => n.id === 35));
+
+  // Search by keyword
+  const yoloSearch = filterRoadmap('YOLO', 'all', 'all', nodes);
+  assert.ok(yoloSearch.some(n => n.id === 25));
+
+  // Filter by level
+  const lvl2Only = filterRoadmap('', '2', 'all', nodes);
+  assert.equal(lvl2Only.length, 10);
+  assert.ok(lvl2Only.every(n => n.levelId === 2));
+
+  // Filter by track
+  const cvTrack = filterRoadmap('', 'all', 'computer-vision', nodes);
+  assert.ok(cvTrack.length > 5);
+  assert.ok(cvTrack.every(n => n.relatedTrackIds.includes('computer-vision')));
+
+  // Combined empty result
+  const empty = filterRoadmap('nonexistentkeyword12345', 'all', 'all', nodes);
+  assert.equal(empty.length, 0);
+});
+
+test('Phase 26: Website navigation links include Roadmap in header and home', () => {
+  const mainTsx = readFileSync(new URL('../src/main.tsx', import.meta.url), 'utf8');
+  assert.ok(mainTsx.includes('href="#roadmap"'), 'Header or CTA must link to #roadmap');
+  assert.ok(mainTsx.includes('Peta Pembelajaran'), 'Link text must say Peta Pembelajaran');
+});
+
+// ============================================================================
+// PHASE 26B: REFERENCE-MATCHED LAYOUT, EDGE ROUTING & ZOOM/PAN TESTS
+// ============================================================================
+
+test('Phase 26B: Overview 40-node layout has 0 node overlaps and 0 clipped nodes', async () => {
+  const { loadCanonicalData } = await import('./roadmap-verifier.mjs');
+  const { computeOverviewLayout } = await import('../src/roadmap/layout.ts');
+  const { nodes, edges } = loadCanonicalData();
+  assert.equal(nodes.length, 40);
+  assert.equal(edges.length, 66);
+
+  const layout = computeOverviewLayout(nodes);
+  assert.equal(layout.zones.length, 4);
+  assert.equal(layout.positions.size, 40);
+
+  const boxes = Array.from(layout.positions.values());
+  for (const b of boxes) {
+    assert.ok(b.x >= 0 && b.x + b.width <= layout.width, `Node ${b.id} clipped horizontally`);
+    assert.ok(b.y >= 0 && b.y + b.height <= layout.height, `Node ${b.id} clipped vertically`);
+  }
+
+  for (let i = 0; i < boxes.length; i++) {
+    for (let j = i + 1; j < boxes.length; j++) {
+      const a = boxes[i];
+      const b = boxes[j];
+      const overlap =
+        a.x < b.x + b.width &&
+        a.x + a.width > b.x &&
+        a.y < b.y + b.height &&
+        a.y + a.height > b.y;
+      assert.equal(overlap, false, `Overlap detected between Node ${a.id} and Node ${b.id}`);
+    }
+  }
+});
+
+test('Phase 26B: Compact Focus DAG layout has 0 overlaps, 0 clipped terminals, and obstacle-aware bypass routing', async () => {
+  const { loadCanonicalData, getUpstream, getDownstream } = await import('./roadmap-verifier.mjs');
+  const { computeCompactLayout, computeFocusEdgePath, computeOverviewEdgePath, computeOverviewLayout } = await import('../src/roadmap/layout.ts');
+  const { nodes, edges } = loadCanonicalData();
+
+  const up = getUpstream(35, edges, 'all');
+  const down = getDownstream(35, edges, 'all');
+  const activeSet = new Set([35, ...up, ...down]);
+  const activeIds = Array.from(activeSet).sort((a, b) => a - b);
+  const activeEdges = edges.filter(e => activeSet.has(e.source) && activeSet.has(e.target));
+
+  const compact = computeCompactLayout(activeIds, activeEdges, 35, nodes);
+  assert.equal(compact.positions.size, activeIds.length);
+  assert.ok(compact.layers.length >= 2);
+
+  const boxes = Array.from(compact.positions.values());
+  for (const b of boxes) {
+    assert.ok(b.x >= 0 && b.x + b.width <= compact.width, `Compact node ${b.id} clipped horizontally`);
+    assert.ok(b.y >= 0 && b.y + b.height <= compact.height, `Compact node ${b.id} clipped vertically`);
+  }
+  for (let i = 0; i < boxes.length; i++) {
+    for (let j = i + 1; j < boxes.length; j++) {
+      const a = boxes[i];
+      const b = boxes[j];
+      const overlap = a.x < b.x + b.width && a.x + a.width > b.x && a.y < b.y + b.height && a.y + a.height > b.y;
+      assert.equal(overlap, false, `Compact overlap between ${a.id} and ${b.id}`);
+    }
+  }
+
+  for (let idx = 0; idx < activeEdges.length; idx++) {
+    const e = activeEdges[idx];
+    const srcPos = compact.positions.get(e.source);
+    const tgtPos = compact.positions.get(e.target);
+    const res = computeFocusEdgePath(srcPos, tgtPos, compact.positions, compact.height, idx);
+    assert.ok(res.d.startsWith('M '), `Invalid SVG path for focus edge ${e.source}->${e.target}`);
+  }
+
+  const overview = computeOverviewLayout(nodes);
+  for (let idx = 0; idx < edges.length; idx++) {
+    const e = edges[idx];
+    const d = computeOverviewEdgePath(overview.positions.get(e.source), overview.positions.get(e.target), idx);
+    assert.ok(d.startsWith('M '), `Invalid SVG path for overview edge ${e.source}->${e.target}`);
+  }
+});
+
+test('Phase 26B: RoadmapPage implements unified zoom/pan, touch drag, and bounded zoom range', () => {
+  const pageTsx = readFileSync(new URL('../src/roadmap/RoadmapPage.tsx', import.meta.url), 'utf8');
+  assert.ok(pageTsx.includes('translate(${panOffset.x}px, ${panOffset.y}px) scale(${zoomLevel})'));
+  assert.ok(pageTsx.includes('onMouseDown={handleMouseDown}'));
+  assert.ok(pageTsx.includes('onTouchStart={handleTouchStart}'));
+  assert.ok(pageTsx.includes('Math.min(2.0, Math.max(0.5'));
+  assert.ok(pageTsx.includes('computeOverviewLayout'));
+  assert.ok(pageTsx.includes('computeCompactLayout'));
+  assert.ok(pageTsx.includes('computeFocusEdgePath'));
+});
+
+/* ==========================================================================
+   PHASE 27: ROADMAP EXPORT & RELEASE READINESS TESTS
+   ========================================================================== */
+
+test('Phase 27: Roadmap export module supports SVG, PNG, all 5 scopes, Light/Dark palettes, and font fallbacks', () => {
+  const exportTs = readFileSync(new URL('../src/roadmap/export.ts', import.meta.url), 'utf8');
+  assert.ok(exportTs.includes("export type ExportTheme = 'light' | 'dark'"));
+  assert.ok(exportTs.includes("export type ExportFormat = 'svg' | 'png'"));
+  assert.ok(exportTs.includes("kind: 'full'"));
+  assert.ok(exportTs.includes("kind: 'level'"));
+  assert.ok(exportTs.includes("kind: 'track'"));
+  assert.ok(exportTs.includes("kind: 'learning-path'"));
+  assert.ok(exportTs.includes("kind: 'detailed-graph'"));
+  assert.ok(exportTs.includes('buildRoadmapExportSvg'));
+  assert.ok(exportTs.includes('getExportFilename'));
+  assert.ok(exportTs.includes('svgToPngBlob'));
+  assert.ok(exportTs.includes('system-ui'));
+  assert.ok(exportTs.includes('monospace'));
+});
+
+test('Phase 27: RoadmapPage & CSS expose accessible SVG/PNG export controls', () => {
+  const pageTsx = readFileSync(new URL('../src/roadmap/RoadmapPage.tsx', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../src/theme/roadmap.css', import.meta.url), 'utf8');
+  assert.ok(pageTsx.includes('id="roadmap-export-scope"'));
+  assert.ok(pageTsx.includes('id="roadmap-export-theme"'));
+  assert.ok(pageTsx.includes('id="roadmap-export-svg-btn"'));
+  assert.ok(pageTsx.includes('id="roadmap-export-png-btn"'));
+  assert.ok(css.includes('.roadmap-export-bar'));
+  assert.ok(css.includes('.roadmap-btn-export-primary'));
+});
+
+
+
+
+

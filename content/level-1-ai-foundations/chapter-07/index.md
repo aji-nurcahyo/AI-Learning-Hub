@@ -436,6 +436,27 @@ X_test_scaled = scaler.transform(X_test)
 
 ---
 
+## 10B. Basis Data Relasional, SQL (`sqlite3`) & Integrasi Pandas
+
+Dalam alur kerja rekayasa data (*data engineering*), data produksi sering kali tersimpan dalam **basis data relasional** (*Relational Database*) yang terdiri atas beberapa tabel terhubung oleh kunci primer (*primary key*) dan kunci asing (*foreign key*), bukan sekadar satu berkas CSV tunggal.
+
+### 1. Kueri Dasar SQL & Penggabungan Tabel (`JOIN`)
+Python menyediakan modul pustaka standar `sqlite3` tanpa memerlukan server basis data eksternal. Operasi inti SQL mencakup:
+- **Seleksi & Penyaringan (`SELECT`, `WHERE`, `ORDER BY`):** Memilih kolom relevan, menyaring baris valid (`IS NOT NULL`), dan mengurutkan rekaman.
+- **Agregasi (`GROUP BY`, `COUNT`, `AVG`, `MAX`):** Menghitung ringkasan statistik per kelompok entitas.
+- **`INNER JOIN` vs `LEFT JOIN`:** `INNER JOIN` hanya mempertahankan baris yang memiliki pasangan cocok di kedua tabel, sedangkan `LEFT JOIN` mempertahankan seluruh baris tabel kiri sehingga entitas tanpa catatan di tabel kanan terdeteksi sebagai `NULL`/`NaN` (penting untuk audit kelengkapan data).
+
+### 2. Integrasi SQL–Pandas (`pd.read_sql_query`)
+Hasil kueri SQL dapat dimuat langsung ke Pandas `DataFrame` melalui `pd.read_sql_query(query, conn)`. Skrip [`code/sql_sqlite_pandas_demo.py`](code/sql_sqlite_pandas_demo.py) mendemonstrasikan basis data *in-memory* SQLite (`sensors`, `telemetry_readings`, `maintenance_logs`), mendeteksi sensor tanpa log pemeliharaan via `LEFT JOIN`, serta membuktikan paritas numerik penuh antara agregasi `SQL AVG` dan `Pandas groupby.mean()` (`{3: 33.0, 2: 29.0, 1: 25.0}`).
+
+### 3. Topik Pembanding Opsional: Ekosistem Python vs R (*Outside Core Curriculum*)
+Selain Python, bahasa pemrograman **R** (`tidyverse`, `dplyr`, `ggplot2`) banyak digunakan dalam statistika akademik dan bioinformatika. Perbandingan praktis:
+- **Python:** Unggul pada integrasi produksi (*end-to-end ML/DL pipelines*, PyTorch, API serving, MLOps) dan menjadi standar wajib di seluruh 40 chapter platform ini.
+- **R:** Kaya paket uji statistik klasik dan visualisasi eksploratif cepat (`ggplot2`), dengan interoperabilitas data lintas bahasa melalui format CSV, Parquet, atau Apache Arrow.
+*(Catatan: R bersifat opsional sebagai pembanding ekosistem dan tidak menjadi dependensi wajib pada AI Learning Hub).*
+
+---
+
 ## 11. Tugas Mini Project: Reproducible Python Data Analysis Workflow
 
 ### 11.1 Deskripsi Masalah

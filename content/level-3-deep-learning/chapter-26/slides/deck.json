@@ -187,6 +187,12 @@
   },
   {
     "kind": "content",
+    "title": "Semantic Segmentation Neural: Arsitektur U-Net",
+    "body": "- **Encoder-Decoder:** Menurunkan resolusi fitur semantik lalu memulihkannya ke ukuran piksel asli $(B, C, H, W)$.\n- **Skip Connections:** Menggabungkan fitur resolusi tinggi Encoder ke Decoder untuk menjaga ketajaman tepi.\n- **Loss & Evaluasi:** Kombinasi BCE + Soft Dice Loss untuk mengatasi *class imbalance*, dievaluasi dengan **Mask IoU** dan **Dice Score** (`unet_segmentation_demo.py`).",
+    "notes": "Tegaskan bahwa U-Net melakukan semantic segmentation (label piksel per kelas), bukan instance segmentation seperti Mask R-CNN."
+  },
+  {
+    "kind": "content",
     "title": "Referensi Akademik Terverifikasi",
     "body": "1. **Bradski, G.** (2000). *The OpenCV Library*. Dr. Dobb's Journal of Software Tools. https://opencv.org\n2. **Canny, J.** (1986). *A Computational Approach to Edge Detection*. IEEE TPAMI, 8(6), 679-698.\n3. **He, K., Gkioxari, G., Dollár, P., & Girshick, R.** (2017). *Mask R-CNN*. IEEE ICCV 2017, 2961-2969.\n4. **Bewley, A., et al.** (2016). *Simple Online and Realtime Tracking (SORT)*. IEEE ICIP 2016, 3464-3468.\n5. **ACM / IEEE-CS.** (2024). *Computer Science Curricula 2023 (CS2023): Artificial Intelligence Knowledge Area*. https://csed.acm.org",
     "notes": "Sampaikan referensi resmi kepada mahasiswa untuk penelusuran literatur akademik lanjutan."

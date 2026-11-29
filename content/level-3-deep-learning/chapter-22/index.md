@@ -545,6 +545,14 @@ Ketika melatih model dengan arsitektur dalam atau jaringan berulang (*recurrent*
 
 ---
 
+### 8B. Lanskap Optimasi: Konveks (Bab 06) vs Non-Konveks pada Deep Learning
+
+Berbeda dengan regresi logistik (Bab 14) atau SVM linier (Bab 16) yang memiliki fungsi kerugian **konveks** dengan satu minimum global tunggal (sebagaimana dibuktikan pada Bab 06), jaringan saraf tiruan berlapis banyak memiliki permukaan rugi (*loss landscape*) yang sangat **non-konveks** akibat komposisi aktivasi non-linier dan simetri bobot antar-neuron. Akibatnya:
+- Terdapat banyak titik pelana (*saddle points*) di ruang parameter berdimensi tinggi tempat gradien mendekati nol meskipun bukan titik minimum.
+- Algoritma adaptif seperti **SGD dengan Momentum** dan **Adam** (serta penjadwalan *learning rate* seperti *Warmup + Cosine Annealing*) digunakan untuk melewati *saddle points* dan mencapai lembah minimum yang tergeneralisasi baik, alih-alih mencari minimum global tunggal secara analitik.
+
+---
+
 ### Mini Project Chapter 22
 
 #### Judul Tugas Mini Project:
